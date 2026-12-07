@@ -9,6 +9,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    UniqueConstraint,
     CheckConstraint,
     Index,
     func
@@ -24,9 +25,23 @@ class Transaction(Base):
     __tablename__ = "transactions"
 
     __table_args__ = (
+        UniqueConstraint(
+            "recurring_transaction_id",
+            "scheduled_date",
+            name="uq_transaction_recurring_occurrence"
+        ),
         CheckConstraint(
             "amount > 0",
             name="ck_transaction_positive_amount"
+
+        ),
+        CheckConstraint(
+            """
+            (recurring_transaction_id IS NULL AND scheduled_date IS NULL)
+            OR
+            (recurring_transaction_id IS NOT NULL AND scheduled_date IS NOT NULL)
+            """,
+            name="ck_transaction_recurring_occurrence"
         ),
         Index(
             "ix_transactions_account_date",
@@ -57,6 +72,11 @@ class Transaction(Base):
         ForeignKey("recurring_transactions.id"),
         nullable=True,
         index=True
+    )
+
+    schedules_date: Mapped[date | None] = mapped_column(
+        Date,
+        nullable=True
     )
 
     amount: Mapped[Decimal] = mapped_column(

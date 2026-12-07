@@ -12,7 +12,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-from app.models.enum import TransactionType
+from app.models.enums import TransactionType
 
 class Category(Base):
     __tablename__ = "categories"
@@ -20,7 +20,7 @@ class Category(Base):
     __table_args__ = (
         CheckConstraint(
             "id <> parent_id",
-            namne="ck_category_nott_self_parent"
+            name="ck_category_not_self_parent"
         ),
     )
 

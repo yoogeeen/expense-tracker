@@ -74,7 +74,7 @@ class Transaction(Base):
         index=True
     )
 
-    schedules_date: Mapped[date | None] = mapped_column(
+    scheduled_date: Mapped[date | None] = mapped_column(
         Date,
         nullable=True
     )

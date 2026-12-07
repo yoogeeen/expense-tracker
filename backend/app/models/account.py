@@ -7,7 +7,7 @@ from sqlalchemy import Enum as SQLEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-from app.models.enum import AccountType
+from app.models.enums import AccountType
 
 class Account(Base):
     __tablename__ = "accounts"

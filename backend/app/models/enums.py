@@ -7,3 +7,7 @@ class AccountType(str, Enum):
     CREDIT_CARD = "credit_card"
     INVESTMENT = "investment"
     OTHER = "other"
+
+class TransactionType(str, Enum):
+    INCOME = "income"
+    EXPENSE = "expense"

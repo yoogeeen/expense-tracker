@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import String, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -34,4 +34,17 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now()
+    )
+
+    # Relationships
+    accounts: Mapped[list["Account"]] = relationship(
+        back_populates="user"
+    )
+
+    categories: Mapped[list["Category"]] = relationship(
+        back_populates="user"
+    )
+
+    budgets: Mapped[list["Budget"]] = relationship(
+        back_populates="user"
     )

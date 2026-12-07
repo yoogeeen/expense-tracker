@@ -11,3 +11,10 @@ class AccountType(str, Enum):
 class TransactionType(str, Enum):
     INCOME = "income"
     EXPENSE = "expense"
+
+class RecurringFrequency(str, Enum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    FORTNIGHTLY = "fortnightly"
+    MONTHLY = "monthly"
+    YEARLY = "yearly"

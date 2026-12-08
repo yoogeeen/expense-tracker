@@ -10,6 +10,9 @@ from sqlalchemy.orm import Session
 
 import app.models
 
+from app.models.user import User
+from app.repositories.user import UserRepository
+
 
 @pytest.fixture(scope="session")
 def test_database_url():
@@ -78,3 +81,28 @@ def db(engine):
         session.close()
         transaction.rollback()
         connection.close()
+
+@pytest.fixture
+def user(db):
+    repo = UserRepository(db)
+
+    return repo.create(
+        User(
+            name="Test User",
+            email="test@example.com",
+            password_hash="test_hash"
+        )
+    )
+
+
+@pytest.fixture
+def another_user(db):
+    repo = UserRepository(db)
+
+    return repo.create(
+        User(
+            name="Another User",
+            email="another@example.com",
+            password_hash="test_hash"
+        )
+    )

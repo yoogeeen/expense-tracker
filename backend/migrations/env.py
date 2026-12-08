@@ -14,9 +14,14 @@ import app.models
 # access to the values within the .ini file in use.
 config = context.config
 
+database_url = (
+    config.attributes.get("database_url")
+    or os.environ["DATABASE_URL"]
+)
+
 config.set_main_option(
     "sqlalchemy.url",
-    os.environ["DATABASE_URL"].replace("%", "%%")
+    database_url.replace("%", "%%")
 )
 
 # Interpret the config file for Python logging.

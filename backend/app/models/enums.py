@@ -2,7 +2,7 @@ from enum import Enum
 
 class AccountType(str, Enum):
     CASH = "cash"
-    CHECKIONG = "checking"
+    CHECKING = "checking"
     SAVINGS = "savings"
     CREDIT_CARD = "credit_card"
     INVESTMENT = "investment"

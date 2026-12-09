@@ -10,9 +10,19 @@ from sqlalchemy.orm import Session
 
 import app.models
 
-from app.models.user import User
-from app.repositories.user import UserRepository
+from datetime import date
+from decimal import Decimal
 
+from app.models.user import User
+from app.models.account import Account
+from app.models.category import Category
+from app.models.transaction import Transaction
+from app.models.recurring_transaction import RecurringTransaction
+from app.models.enums import (
+    AccountType,
+    TransactionType,
+    RecurringFrequency,
+)
 
 @pytest.fixture(scope="session")
 def test_database_url():
@@ -84,25 +94,163 @@ def db(engine):
 
 @pytest.fixture
 def user(db):
-    repo = UserRepository(db)
-
-    return repo.create(
-        User(
-            name="Test User",
-            email="test@example.com",
-            password_hash="test_hash"
-        )
+    user = User(
+        name="Test User",
+        email="test@example.com",
+        password_hash="test_hash"
     )
+
+    db.add(user)
+    db.flush()
+
+    return user
 
 
 @pytest.fixture
 def another_user(db):
-    repo = UserRepository(db)
-
-    return repo.create(
-        User(
-            name="Another User",
-            email="another@example.com",
-            password_hash="test_hash"
-        )
+    user = User(
+        name="Another User",
+        email="another@example.com",
+        password_hash="test_hash"
     )
+
+    db.add(user)
+    db.flush()
+
+    return user
+
+
+@pytest.fixture
+def account(db, user):
+    account = Account(
+        user_id=user.id,
+        name="Everyday Account",
+        type=AccountType.CHECKING,
+        opening_balance=Decimal("1000.00"),
+    )
+
+    db.add(account)
+    db.flush()
+
+    return account
+
+
+@pytest.fixture
+def another_account(db, another_user):
+    account = Account(
+        user_id=another_user.id,
+        name="Another User Account",
+        type=AccountType.SAVINGS,
+        opening_balance=Decimal("500.00"),
+    )
+
+    db.add(account)
+    db.flush()
+
+    return account
+
+
+@pytest.fixture
+def expense_category(db, user):
+    category = Category(
+        user_id=user.id,
+        name="Groceries",
+        type=TransactionType.EXPENSE
+    )
+
+    db.add(category)
+    db.flush()
+
+    return category
+
+
+@pytest.fixture
+def income_category(db, user):
+    category = Category(
+        user_id=user.id,
+        name="Salary",
+        type=TransactionType.INCOME
+    )
+
+    db.add(category)
+    db.flush()
+
+    return category
+
+
+@pytest.fixture
+def another_expense_category(db, another_user):
+    category = Category(
+        user_id=another_user.id,
+        name="Transport",
+        type=TransactionType.EXPENSE
+    )
+
+    db.add(category)
+    db.flush()
+
+    return category
+
+
+@pytest.fixture
+def parent_category(db, user):
+    category = Category(
+        user_id=user.id,
+        name="Housing",
+        type=TransactionType.EXPENSE
+    )
+
+    db.add(category)
+    db.flush()
+
+    return category
+
+
+@pytest.fixture
+def subcategory(db, user, parent_category):
+    category = Category(
+        user_id=user.id,
+        parent_id=parent_category.id,
+        name="Rent",
+        type=TransactionType.EXPENSE
+    )
+
+    db.add(category)
+    db.flush()
+
+    return category
+
+
+@pytest.fixture
+def transaction(db, account, expense_category):
+    transaction = Transaction(
+        account_id=account.id,
+        category_id=expense_category.id,
+        amount=Decimal("85.50"),
+        description="Groceries",
+        transaction_date=date(2026, 12, 1)
+    )
+
+    db.add(transaction)
+    db.flush()
+
+    return transaction
+
+
+@pytest.fixture
+def recurring_transaction(db, account, subcategory):
+    recurring = RecurringTransaction(
+        account_id=account.id,
+        category_id=subcategory.id,
+        amount=Decimal("450.00"),
+        description="Weekly rent",
+        frequency=RecurringFrequency.WEEKLY,
+        start_date=date(2026, 12, 7),
+        next_occurrence=date(2026, 12, 7),
+        is_active=True
+    )
+
+    db.add(recurring)
+    db.flush()
+
+    return recurring
